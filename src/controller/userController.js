@@ -22,15 +22,26 @@ const renderSignup = (req, res) =>{
 
 async function handleSignin(req, res){
     const {email, password} = req.body;
-    const user = await User.matchPassword(email, password);
+    try{
+        const token = await User.matchPasswordAndGenrateToken(email, password);
+        return res.cookie("token",token).redirect("/");
+    }
+    catch(error){
+        return res.render("signin",{
+            error: "Incorrect Email or Password"
+        })
+    }
+    
+}
 
-    console.log("user", user)
-    return res.redirect("/");
+async function handleLogout(req,res) {
+    res.clearCookie("token").redirect("/")
 }
 
 module.exports = {
     renderSignin,
     renderSignup,
     handleSignup,
-    handleSignin
+    handleSignin,
+    handleLogout
 }

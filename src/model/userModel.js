@@ -1,5 +1,6 @@
 const {Schema, model} = require('mongoose')
-const {randomBytes, createHmac} = require('crypto')
+const {randomBytes, createHmac} = require('crypto');
+const { createTokenForUser } = require('../services/authentication');
 const userSchema = new Schema({
     firstName: {
         type: String,
@@ -41,7 +42,7 @@ userSchema.pre("save", function (next) {
     this.password = hashedPassword;
 })
 
-userSchema.static("matchPassword", async function(email,password){
+userSchema.static("matchPasswordAndGenrateToken", async function(email,password){
     //finding the user from email id
     const user = await this.findOne({email})
     if(!user) throw new error(`${user} not found`);
@@ -55,7 +56,8 @@ userSchema.static("matchPassword", async function(email,password){
     //checking wheather previously hashed password is matching or not
     if(hashedPassword!== userProvidedHash)throw new error("password does not match");
 
-    return {...user, password: undefined, salt: undefined};
+    const token = createTokenForUser(user);
+    return token;
 })
 
 const User = model('user', userSchema)
