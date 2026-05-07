@@ -5,6 +5,9 @@ function createTokenForUser(user){
     const payload = {
         _id: user._id,
         email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        fullName: [user.firstName, user.lastName].filter(Boolean).join(" "),
         role: user.role
     }
     const token = JWT.sign(payload, SECRET);

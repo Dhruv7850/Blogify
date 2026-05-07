@@ -6,10 +6,10 @@ const renderSignin = (req, res) =>{
 
 
 async function handleSignup (req, res){
-    const {firstName, lastName, email, password} = req.body;
+    const {firstName, lastName, firstname, lastname, email, password} = req.body;
     await User.create({
-        firstName,
-        lastName,
+        firstName: firstName || firstname,
+        lastName: lastName || lastname,
         email,
         password
     })
